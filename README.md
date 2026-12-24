@@ -21,6 +21,20 @@ Para volver a iniciarlo:
 cd ~/AddMetaAI-WhatsApp && bash start.sh
 ```
 
+Para actualizarlo:
+
+```bash
+cd ~/AddMetaAI-WhatsApp && git pull && bash start.sh
+```
+
+Para eliminarlo:
+
+```bash
+cd ~ && rm -rf AddMetaAI-WhatsApp
+```
+
+Esto también borra la sesión guardada. Después, quita el dispositivo en WhatsApp, en **Dispositivos vinculados**.
+
 **Windows**
 
 1. Instala [Node.js](https://nodejs.org) 22 o más nuevo.

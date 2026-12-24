@@ -21,6 +21,20 @@ To start it again:
 cd ~/AddMetaAI-WhatsApp && bash start.sh
 ```
 
+To update it:
+
+```bash
+cd ~/AddMetaAI-WhatsApp && git pull && bash start.sh
+```
+
+To remove it:
+
+```bash
+cd ~ && rm -rf AddMetaAI-WhatsApp
+```
+
+This also deletes the saved session. Then remove the device in WhatsApp, under **Linked devices**.
+
 **Windows**
 
 1. Install [Node.js](https://nodejs.org) 22 or newer.
