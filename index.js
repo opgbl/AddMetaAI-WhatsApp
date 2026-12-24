@@ -94,7 +94,7 @@ async function onMessages(current, messages, normalize) {
 
 function reconnect(reason, now = false) {
   const delay = now ? 0 : Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** retries++);
-  log(t.reconnecting(reason, delay / 1000));
+  log(reason === t.codeExpired ? reason : t.reconnecting(reason, delay / 1000));
   setTimeout(() => connect().catch((e) => reconnect(t.connectError(e.message))), delay);
 }
 
@@ -106,7 +106,7 @@ async function connect() {
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
   const saveKeys = state.keys.set;
   state.keys.set = ({ 'message-secret': _, ...data }) => saveKeys(data);
-  const linked = !!(state.creds.registered || state.creds.account);
+  const linked = !!state.creds.account;
   if (!linked && !pairingNumber) pairingNumber = await askLinkMode();
 
   const { version } = await fetchLatestWaWebVersion({ signal: AbortSignal.timeout(10000) });
@@ -132,6 +132,7 @@ async function connect() {
   current.ws.on('CB:ib,,offline', finishBar);
 
   let codeRequested = false;
+  let codeShown = false;
 
   current.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
     if (qr && pairingNumber && !codeRequested) {
@@ -140,6 +141,7 @@ async function connect() {
         const code = (await current.requestPairingCode(pairingNumber)).match(/.{1,4}/g).join('-');
         console.log(`\n${t.pairingCode(code)}`);
         console.log(t.pairingHelp);
+        codeShown = true;
       } catch (e) {
         log(t.pairingFailed(e.message));
         if (current !== sock) return;
@@ -173,6 +175,10 @@ async function connect() {
       if (code === DisconnectReason.forbidden) {
         log(t.forbidden);
         return process.exit(1);
+      }
+
+      if (codeShown && !state.creds.account && code === DisconnectReason.timedOut) {
+        return reconnect(t.codeExpired, true);
       }
 
       reconnect(t.closed(code), code === DisconnectReason.restartRequired);
